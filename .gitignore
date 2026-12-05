@@ -1,0 +1,7 @@
+.env
+kolkata_traffic/
+venv/
+env/
+.venv/
+__pycache__/
+*.pyc
