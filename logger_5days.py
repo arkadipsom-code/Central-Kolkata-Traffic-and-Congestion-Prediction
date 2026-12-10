@@ -1,5 +1,6 @@
 import json
 import os
+import random
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -46,7 +47,7 @@ def mask_secret(text: str) -> str:
 
 def create_session() -> requests.Session:
     session = requests.Session()
-    session.headers.update({"User-Agent": "KolkataTrafficResearchLogger/1.1"})
+    session.headers.update({"User-Agent": "KolkataTrafficResearchLogger/1.2"})
     return session
 
 
@@ -221,7 +222,8 @@ def fetch_corridor_flow(
 
         print(f"    [Retry {attempt}/{MAX_ATTEMPTS_PER_CALL}] {corridor['name']}: {last_error}")
         if attempt < MAX_ATTEMPTS_PER_CALL:
-            sleep_for = min(60, BASE_BACKOFF_SECONDS * (2 ** (attempt - 1)))
+            jitter = random.uniform(0.5, 1.5)
+            sleep_for = min(60.0, BASE_BACKOFF_SECONDS * (2 ** (attempt - 1)) + jitter)
             time.sleep(sleep_for)
 
     return None, last_error, reset_needed
@@ -239,7 +241,7 @@ def append_snapshot_safely(filepath: str, snapshot: dict[str, Any]) -> None:
 
 
 def run_logger() -> None:
-    total_cycles = int((DURATION_DAYS * 24 * 3600) / INTERVAL_SECONDS)
+    total_cycles = max(1, int((DURATION_DAYS * 24 * 3600) / INTERVAL_SECONDS))
     completed_cycles = count_completed_cycles(OUTPUT_FILE)
 
     print("=== Starting 5-Day Central Kolkata Traffic Logger ===")
